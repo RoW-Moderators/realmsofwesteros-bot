@@ -7,14 +7,17 @@
     "entry": "index.cjs"
   },
   "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onMentionInCommentCreate": "/internal/triggers/on-mention"
   },
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
   },
   "permissions": {
-    "reddit": true
+    "reddit": {
+      "enable": true
+    }
   },
   "dev": {
     "subreddit": "realmsofwesteros__dev"
