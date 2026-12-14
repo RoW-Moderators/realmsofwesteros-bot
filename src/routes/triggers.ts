@@ -1,5 +1,9 @@
 import { Hono } from 'hono';
-import type { OnAppInstallRequest, OnMentionInCommentCreateRequest, TriggerResponse } from '@devvit/web/shared';
+import type {
+  OnAppInstallRequest,
+  OnCommentCreateRequest,
+  TriggerResponse,
+} from '@devvit/web/shared';
 import { reddit } from '@devvit/web/server';
 
 export const triggers = new Hono();
@@ -7,7 +11,10 @@ export const triggers = new Hono();
 // APP INSTALL TRIGGER
 triggers.post('/on-app-install', async (c) => {
   const input = await c.req.json<OnAppInstallRequest>();
-  console.log('App installed to subreddit: r/' + input.subreddit?.name);
+
+  console.log(
+    'App installed to subreddit: r/' + input.subreddit?.name
+  );
 
   return c.json<TriggerResponse>(
     {
@@ -17,33 +24,116 @@ triggers.post('/on-app-install', async (c) => {
   );
 });
 
-// APP MENTION TRIGGER
-triggers.post('/on-mention', async (c) => {
-  const input = await c.req.json<OnMentionInCommentCreateRequest>();
+// COMMENT CREATE TRIGGER
+triggers.post('/on-comment-create', async (c) => {
+  const input = await c.req.json<OnCommentCreateRequest>();
   const comment = input.comment;
 
-  // Ensure this is a valid Reddit comment ID.
-  if (!comment?.id.startsWith('t1_')) {
-    return c.json<TriggerResponse>({
-      status: 'ok',
-    }, 200);
+  // Ensure the comment exists and has an ID.
+  if (!comment?.id) {
+    return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
 
-  // Reply to the player's comment.
-  await reddit.submitComment({
-    id: comment.id as `t1_${string}`,
-    text: 'You have awoken me.',
-    runAs: 'APP',
-  });
+  // Normalise the comment into lines, handling different Reddit formatting.
+  const lines = comment.body
+    .replace(/\r\n/g, '\n')
+    .split(/\n+/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0);
 
-  console.log(
-    'Replied to comment: ' + comment.id
-  );
+  // Check whether the comment contains a ping to the bot.
+  const botMentionRegex = /(^|[^A-Za-z0-9_])\/?u\/realmsofwesteros-bot\b/i;
+  const containsBotMention = botMentionRegex.test(comment.body);
 
-  return c.json<TriggerResponse>(
-    {
-      status: 'ok',
-    },
-    200
-  );
+  // Ignore comments that do not mention the bot.
+  if (!containsBotMention) {
+    return c.json<TriggerResponse>({ status: 'ok' }, 200);
+  }
+
+  // Extract and normalise the command.
+  const command = lines[0]?.trim().toUpperCase() ?? 'NA';
+
+  // Check that a body exists.
+  const hasCommand = command.length > 0;
+
+  // Check the final line for the bot mention.
+  const hasBotMention = /^\/?u\/realmsofwesteros-bot$/i.test(lines.at(-1) ?? '');
+
+  // Extract the body (everything between the command and mention).
+  const body = lines.slice(1, -1).join('\n').trim();
+
+  // Check that a body exists.
+  const hasBody = body.length > 0;
+
+  // Reject improperly formatted comments.
+  if (
+    !hasCommand
+    || !hasBotMention
+    || !hasBody
+  ) {
+    await reddit.submitComment({
+      id: comment.id as `t1_${string}`,
+      text:
+        'Your comment is formatted incorrectly. Please see the formatting guide [here]().\n\n' +
+        '---\n\n' +
+        '*I am a bot for r/RealmsOfWesteros, beep boop.*',
+      runAs: 'APP',
+    });
+
+    console.log('First line:',lines[0])
+
+    return c.json<TriggerResponse>({ status: 'ok' }, 200);
+  }
+
+  // Check whether the command is recognised.
+  const acceptedCommands = [
+    'ROLL',
+    'JOUST',
+    'MELEE',
+    'ARCHERY',
+    'DUEL',
+    'LAND BATTLE',
+    'NAVAL BATTLE',
+  ];
+
+  if (!acceptedCommands.includes(command)) {
+    await reddit.submitComment({
+      id: comment.id as `t1_${string}`,
+      text:
+        `Unknown command: ${command}. Please see the list of accepted commands [here]().\n\n` +
+        '---\n\n' +
+        '*I am a bot for r/RealmsOfWesteros, beep boop.*',
+      runAs: 'APP',
+    });
+
+    return c.json<TriggerResponse>({ status: 'ok' }, 200);
+  }
+
+  // Execute the recognised command.
+  console.log('Recognised command:', command);
+  console.log('Command body:', body);
+
+  switch (command) {
+    case 'ROLL':
+      // Process ROLL command.
+      break;
+
+    case 'JOUST':
+      // Process JOUST command.
+      break;
+
+    case 'MELEE':
+      // Process MELEE command.
+      break;
+
+    case 'ARCHERY':
+      // Process ARCHERY command.
+      break;
+
+    case 'DUEL':
+      // Process DUEL command.
+      break;
+  }
+
+  return c.json<TriggerResponse>({ status: 'ok' }, 200);
 });
