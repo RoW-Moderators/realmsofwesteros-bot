@@ -5,6 +5,7 @@ import type {
   TriggerResponse,
 } from '@devvit/web/shared';
 import { reddit } from '@devvit/web/server';
+import { ProcessRoll } from '../commands/roll';
 
 export const triggers = new Hono();
 
@@ -109,13 +110,14 @@ triggers.post('/on-comment-create', async (c) => {
     return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
 
-  // Execute the recognised command.
-  console.log('Recognised command:', command);
-  console.log('Command body:', body);
-
   switch (command) {
     case 'ROLL':
-      // Process ROLL command.
+      const newCommentBody = ProcessRoll(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newCommentBody,
+        runAs: 'APP',
+      });
       break;
 
     case 'JOUST':
