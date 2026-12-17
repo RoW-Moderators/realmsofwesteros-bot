@@ -34,8 +34,9 @@ export function ProcessRoll(body:string): string {
             diceCount < 1 ||
             diceSides < 1
         ) {
-            results.push(`Invalid dice: ${line}`);
-            continue;
+            return `Invalid dice: ${line}\n\n` +
+            '---\n\n' +
+            '*I am a bot for r/RealmsOfWesteros, beep boop.*';
         }
 
         // Generate individual dice results.
