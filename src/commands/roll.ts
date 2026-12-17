@@ -25,6 +25,7 @@ export function ProcessRoll(body:string): string {
         const diceCount: number = parseInt(rollMatch[1] ?? '0', 10);
         const diceSides: number = parseInt(rollMatch[2] ?? '0', 10);
         const modifier: number = parseInt(rollMatch[3] ?? '0', 10);
+        const modifierText = modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
         const rollName: string = rollMatch[4]?.trim() ?? '';
 
         // Validate dice values.
@@ -49,7 +50,7 @@ export function ProcessRoll(body:string): string {
         const total: number = individualRolls.reduce((sum, roll) => sum + roll, 0) + modifier;
 
         // Store the result.
-        results.push(`${diceCount}d${diceSides}${modifier !== 0 ? (modifier > 0 ? `+${modifier}` : modifier) : ''}${rollName ? ` ${rollName}` : ''}: ${total}${diceCount > 1 ? ` (${individualRolls.join('+')})` : ''}`);
+        results.push(`${diceCount}d${diceSides}${modifierText}${rollName ? ` ${rollName}` : ''}: (${individualRolls.join('+')})${modifierText} = ${total}`);
     }
 
     // Add signature.
