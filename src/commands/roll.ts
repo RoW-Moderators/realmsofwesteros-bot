@@ -1,6 +1,6 @@
 export function ProcessRoll(body:string): string {
     // Normalise the body into individual lines.
-    const lines = body
+    const lines: string[] = body
         .replace(/\r\n/g, '\n')
         .split(/\n+/)
         .map(line => line.trim())
@@ -12,7 +12,7 @@ export function ProcessRoll(body:string): string {
     // Process each line as a separate roll.
     for (const line of lines) {
         // Extract dice notation and roll name.
-        const rollMatch = line.match(/^(\d+)d(\d+)([+-]\d+)?(?:\s+(.+))?$/i);
+        const rollMatch: RegExpMatchArray | null = line.match(/^(\d+)d(\d+)([+-]\d+)?(?:\s+(.+))?$/i);
 
         // Skip invalid lines.
         if (!rollMatch) {
@@ -22,10 +22,10 @@ export function ProcessRoll(body:string): string {
         }
 
         // Extract dice count, dice sides, modifier, and roll name.
-        const diceCount = parseInt(rollMatch[1] ?? '0', 10);
-        const diceSides = parseInt(rollMatch[2] ?? '0', 10);
-        const modifier = parseInt(rollMatch[3] ?? '0', 10);
-        const rollName = rollMatch[4]?.trim() ?? '';
+        const diceCount: number = parseInt(rollMatch[1] ?? '0', 10);
+        const diceSides: number = parseInt(rollMatch[2] ?? '0', 10);
+        const modifier: number = parseInt(rollMatch[3] ?? '0', 10);
+        const rollName: string = rollMatch[4]?.trim() ?? '';
 
         // Validate dice values.
         if (
@@ -46,7 +46,7 @@ export function ProcessRoll(body:string): string {
         }
 
         // Calculate the total, including any modifier.
-        const total = individualRolls.reduce((sum, roll) => sum + roll, 0) + modifier;
+        const total: number = individualRolls.reduce((sum, roll) => sum + roll, 0) + modifier;
 
         // Store the result.
         results.push(`${diceCount}d${diceSides}${modifier !== 0 ? (modifier > 0 ? `+${modifier}` : modifier) : ''}${rollName ? ` ${rollName}` : ''}: ${total}${diceCount > 1 ? ` (${individualRolls.join('+')})` : ''}`);
