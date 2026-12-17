@@ -12,27 +12,27 @@ export function ProcessRoll(body:string): string {
     // Process each line as a separate roll.
     for (const line of lines) {
         // Extract dice notation and roll name.
-        const rollMatch = line.match(/^(\d+)d(\d+)([+-]\d+)?\s+(.+)$/i);
+        const rollMatch = line.match(/^(\d+)d(\d+)([+-]\d+)?(?:\s+(.+))?$/i);
 
         // Skip invalid lines.
         if (!rollMatch) {
-            results.push(`Invalid roll: ${line}`);
-            continue;
+            return `Invalid roll: ${line}\n\n` +
+            '---\n\n' +
+            '*I am a bot for r/RealmsOfWesteros, beep boop.*';
         }
 
         // Extract dice count, dice sides, modifier, and roll name.
         const diceCount = parseInt(rollMatch[1] ?? '0', 10);
         const diceSides = parseInt(rollMatch[2] ?? '0', 10);
         const modifier = parseInt(rollMatch[3] ?? '0', 10);
-        const rollName = rollMatch[4]?.trim() ?? 'NA';
+        const rollName = rollMatch[4]?.trim() ?? '';
 
         // Validate dice values.
         if (
             !Number.isSafeInteger(diceCount) ||
             !Number.isSafeInteger(diceSides) ||
             diceCount < 1 ||
-            diceSides < 1 ||
-            rollName == 'NA'
+            diceSides < 1
         ) {
             results.push(`Invalid dice: ${line}`);
             continue;
@@ -48,7 +48,7 @@ export function ProcessRoll(body:string): string {
         const total = individualRolls.reduce((sum, roll) => sum + roll, 0) + modifier;
 
         // Store the result.
-        results.push(`${diceCount}d${diceSides}${modifier !== 0 ? (modifier > 0 ? `+${modifier}` : modifier) : ''} ${rollName}: ${total}${diceCount > 1 ? ` (${individualRolls.join('+')})` : ''}`);
+        results.push(`${diceCount}d${diceSides}${modifier !== 0 ? (modifier > 0 ? `+${modifier}` : modifier) : ''}${rollName ? ` ${rollName}` : ''}: ${total}${diceCount > 1 ? ` (${individualRolls.join('+')})` : ''}`);
     }
 
     // Generate the final comment body.

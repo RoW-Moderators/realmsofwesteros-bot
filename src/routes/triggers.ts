@@ -12,17 +12,8 @@ export const triggers = new Hono();
 // APP INSTALL TRIGGER
 triggers.post('/on-app-install', async (c) => {
   const input = await c.req.json<OnAppInstallRequest>();
-
-  console.log(
-    'App installed to subreddit: r/' + input.subreddit?.name
-  );
-
-  return c.json<TriggerResponse>(
-    {
-      status: 'ok',
-    },
-    200
-  );
+  console.log('App installed to subreddit: r/' + input.subreddit?.name);
+  return c.json<TriggerResponse>({status: 'ok',},200);
 });
 
 // COMMENT CREATE TRIGGER
@@ -61,16 +52,13 @@ triggers.post('/on-comment-create', async (c) => {
   const hasBotMention = /^\/?u\/realmsofwesteros-bot$/i.test(lines.at(-1) ?? '');
 
   // Extract the body (everything between the command and mention).
-  const body = lines.slice(1, -1).join('\n').trim();
+  const body = lines.slice(1,-1).join('\n').trim();
 
   // Check that a body exists.
   const hasBody = body.length > 0;
 
   // Reject improperly formatted comments.
-  if (
-    !hasCommand
-    || !hasBotMention
-    || !hasBody
+  if (!hasCommand || !hasBotMention || !hasBody
   ) {
     await reddit.submitComment({
       id: comment.id as `t1_${string}`,
@@ -80,22 +68,11 @@ triggers.post('/on-comment-create', async (c) => {
         '*I am a bot for r/RealmsOfWesteros, beep boop.*',
       runAs: 'APP',
     });
-
-    console.log('First line:',lines[0])
-
     return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
 
   // Check whether the command is recognised.
-  const acceptedCommands = [
-    'ROLL',
-    'JOUST',
-    'MELEE',
-    'ARCHERY',
-    'DUEL',
-    'LAND BATTLE',
-    'NAVAL BATTLE',
-  ];
+  const acceptedCommands = ['ROLL','JOUST','MELEE','ARCHERY','DUEL','LAND BATTLE','NAVAL BATTLE',];
 
   if (!acceptedCommands.includes(command)) {
     await reddit.submitComment({
@@ -106,7 +83,6 @@ triggers.post('/on-comment-create', async (c) => {
         '*I am a bot for r/RealmsOfWesteros, beep boop.*',
       runAs: 'APP',
     });
-
     return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
 
@@ -118,24 +94,18 @@ triggers.post('/on-comment-create', async (c) => {
         text: newCommentBody,
         runAs: 'APP',
       });
-      break;
-
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'JOUST':
       // Process JOUST command.
-      break;
-
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'MELEE':
       // Process MELEE command.
-      break;
-
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'ARCHERY':
       // Process ARCHERY command.
-      break;
-
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'DUEL':
       // Process DUEL command.
-      break;
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
-
-  return c.json<TriggerResponse>({ status: 'ok' }, 200);
 });
