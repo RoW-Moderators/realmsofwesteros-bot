@@ -52,6 +52,9 @@ export function ProcessRoll(body:string): string {
         results.push(`${diceCount}d${diceSides}${modifier !== 0 ? (modifier > 0 ? `+${modifier}` : modifier) : ''}${rollName ? ` ${rollName}` : ''}: ${total}${diceCount > 1 ? ` (${individualRolls.join('+')})` : ''}`);
     }
 
+    // Add signature.
+    results.push('*I am a bot for r/RealmsOfWesteros, beep boop.*')
+
     // Generate the final comment body.
     return results.join('\n\n---\n\n');
 }
