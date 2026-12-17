@@ -1,11 +1,8 @@
 import { Hono } from 'hono';
-import type {
-  OnAppInstallRequest,
-  OnCommentCreateRequest,
-  TriggerResponse,
-} from '@devvit/web/shared';
+import type { OnAppInstallRequest,OnCommentCreateRequest,TriggerResponse } from '@devvit/web/shared';
 import { reddit } from '@devvit/web/server';
 import { ProcessRoll } from '../commands/roll';
+import { ProcessJoust } from '../commands/joust';
 
 export const triggers = new Hono();
 
@@ -88,15 +85,20 @@ triggers.post('/on-comment-create', async (c) => {
 
   switch (command) {
     case 'ROLL':
-      const newCommentBody = ProcessRoll(body);
+      const newRollCommentBody = ProcessRoll(body);
       await reddit.submitComment({
         id: comment.id as `t1_${string}`,
-        text: newCommentBody,
+        text: newRollCommentBody,
         runAs: 'APP',
       });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'JOUST':
-      // Process JOUST command.
+      const newJoustCommentBody = ProcessJoust(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newJoustCommentBody,
+        runAs: 'APP',
+      });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'MELEE':
       // Process MELEE command.
