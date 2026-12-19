@@ -3,6 +3,7 @@ import type { OnAppInstallRequest,OnCommentCreateRequest,TriggerResponse } from 
 import { reddit } from '@devvit/web/server';
 import { ProcessRoll } from '../commands/roll';
 import { ProcessJoust } from '../commands/joust';
+import { ProcessMelee } from '../commands/melee';
 
 export const triggers = new Hono();
 
@@ -101,7 +102,12 @@ triggers.post('/on-comment-create', async (c) => {
       });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'MELEE':
-      // Process MELEE command.
+      const newMeleeCommentBody = ProcessJoust(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newMeleeCommentBody,
+        runAs: 'APP',
+      });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'ARCHERY':
       // Process ARCHERY command.
