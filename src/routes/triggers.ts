@@ -4,6 +4,10 @@ import { reddit } from '@devvit/web/server';
 import { ProcessRoll } from '../commands/roll';
 import { ProcessJoust } from '../commands/joust';
 import { ProcessMelee } from '../commands/melee';
+import { ProcessArchery } from '../commands/archery';
+import { ProcessDuel } from '../commands/duel';
+import { ProcessLandBattle } from '../commands/land_battle';
+import { ProcessNavalBattle } from '../commands/naval_battle';
 
 export const triggers = new Hono();
 
@@ -110,10 +114,36 @@ triggers.post('/on-comment-create', async (c) => {
       });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'ARCHERY':
-      // Process ARCHERY command.
+      const newArcheryCommentBody = ProcessArchery(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newArcheryCommentBody,
+        runAs: 'APP',
+      });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'DUEL':
-      // Process DUEL command.
+      const newDuelCommentBody = ProcessDuel(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newDuelCommentBody,
+        runAs: 'APP',
+      });
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
+    case 'LAND BATTLE':
+      const newLandBattleCommentBody = ProcessLandBattle(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newLandBattleCommentBody,
+        runAs: 'APP',
+      });
+      return c.json<TriggerResponse>({ status: 'ok' }, 200);
+    case 'NAVAL BATTLE':
+      const newNavalBattleCommentBody = ProcessNavalBattle(body);
+      await reddit.submitComment({
+        id: comment.id as `t1_${string}`,
+        text: newNavalBattleCommentBody,
+        runAs: 'APP',
+      });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
 });
