@@ -40,7 +40,7 @@ export function ProcessJoust(body:string): string {
     var unhorsed2: boolean = false;
     var tiltCount: number = 1
     while (true) {
-        // Initialise array to store the results of this tilt
+        // Initialise array to store the results of this tilt.
         const tiltResult: string[] = [`### **Tilt ${tiltCount}**`]
 
         // Get rolls for each jouster.
@@ -53,7 +53,7 @@ export function ProcessJoust(body:string): string {
         tiltResult.push(`**${name1}:** (${rolls1.join('+')})${bonus1 > 0 ? `+${bonus1}` : bonus1 < 0 ? `${bonus1}` : ''} = ${total1}`);
         tiltResult.push(`**${name2}:** (${rolls2.join('+')})${bonus2 > 0 ? `+${bonus2}` : bonus2 < 0 ? `${bonus2}` : ''} = ${total2}`);
 
-        // Determine the outcome of the tilt
+        // Determine the outcome of the tilt.
         if (total1 > total2) {
             const difference: number = total1 - total2;
             if (difference > 25) {
@@ -96,7 +96,7 @@ export function ProcessJoust(body:string): string {
             tiltResult.push(`*${name1} and ${name2} land glancing hits on each other!*`);
         }
 
-        // List the current scores if the joust is not over
+        // List the current scores if the joust is not over.
         if (brokenLances1 < 3 && brokenLances2 < 3 && !unhorsed1 && !unhorsed2) {
             if (brokenLances1 > brokenLances2) {
                 tiltResult.push(`*${name1} is currently winning with ${brokenLances1} broken lances to ${brokenLances2}!*`);
@@ -109,10 +109,10 @@ export function ProcessJoust(body:string): string {
             }
         }
 
-        // Store tilt results in the results
+        // Store tilt results in the results.
         results.push(tiltResult.join('\n\n'))
 
-        // Increment tilt count
+        // Increment tilt count.
         tiltCount++;
 
         if (brokenLances1 >= 3 || brokenLances2 >= 3 || unhorsed1 || unhorsed2) {
