@@ -102,7 +102,7 @@ triggers.post('/on-comment-create', async (c) => {
       });
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'MELEE':
-      const newMeleeCommentBody = ProcessJoust(body);
+      const newMeleeCommentBody = ProcessMelee(body);
       await reddit.submitComment({
         id: comment.id as `t1_${string}`,
         text: newMeleeCommentBody,
