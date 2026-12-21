@@ -11,6 +11,58 @@ import { ProcessNavalBattle } from '../commands/naval_battle';
 
 export const triggers = new Hono();
 
+async function submitLongComment(commentId: `t1_${string}`,text: string): Promise<void> {
+  // Set maximum comment length
+  const MAX_COMMENT_LENGTH = 9500;
+
+  // Set variables to track remaining comment and store comment chunks
+  const chunks: string[] = [];
+  let remainingText: string = text;
+
+  // Split the response into chunks.
+  while (remainingText.length > MAX_COMMENT_LENGTH) {
+    // Find the last section separator before the character limit.
+    let splitAt = remainingText.lastIndexOf('\n\n---\n\n', MAX_COMMENT_LENGTH);
+
+    if (splitAt !== -1) {
+        // Include the separator in the previous comment.
+        splitAt += '\n\n---\n\n'.length;
+    }
+    else {
+        // If no section separator exists, split at the last line break.
+        splitAt = remainingText.lastIndexOf('\n', MAX_COMMENT_LENGTH);
+
+        // If no line break exists, split at the character limit.
+        if (splitAt <= 0) {
+            splitAt = MAX_COMMENT_LENGTH;
+        }
+    }
+
+    // Update the chunks and remaining text
+    chunks.push(remainingText.slice(0, splitAt).trimEnd());
+    remainingText = remainingText.slice(splitAt).trimStart();
+  }
+
+  // Add the remaining text.
+  if (remainingText.length > 0) {
+      chunks.push(remainingText);
+  }
+
+  // Post each chunk, replying to the previous comment.
+  let parentId = commentId;
+
+  for (const chunk of chunks) {
+    const postedComment = await reddit.submitComment({
+        id: parentId,
+        text: chunk,
+        runAs: 'APP',
+    });
+
+    // Use this comment as the parent of the next reply.
+    parentId = postedComment.id as `t1_${string}`;
+  }
+}
+
 // APP INSTALL TRIGGER
 triggers.post('/on-app-install', async (c) => {
   const input = await c.req.json<OnAppInstallRequest>();
@@ -91,59 +143,52 @@ triggers.post('/on-comment-create', async (c) => {
   switch (command) {
     case 'ROLL':
       const newRollCommentBody = ProcessRoll(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newRollCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newRollCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'JOUST':
       const newJoustCommentBody = ProcessJoust(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newJoustCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newJoustCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'MELEE':
       const newMeleeCommentBody = ProcessMelee(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newMeleeCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newMeleeCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'ARCHERY':
       const newArcheryCommentBody = ProcessArchery(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newArcheryCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newArcheryCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'DUEL':
       const newDuelCommentBody = ProcessDuel(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newDuelCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newDuelCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'LAND BATTLE':
       const newLandBattleCommentBody = ProcessLandBattle(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newLandBattleCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newLandBattleCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'NAVAL BATTLE':
       const newNavalBattleCommentBody = ProcessNavalBattle(body);
-      await reddit.submitComment({
-        id: comment.id as `t1_${string}`,
-        text: newNavalBattleCommentBody,
-        runAs: 'APP',
-      });
+      await submitLongComment(
+        comment.id as `t1_${string}`,
+        newNavalBattleCommentBody
+      );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
   }
 });
