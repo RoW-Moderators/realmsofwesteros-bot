@@ -1,12 +1,5 @@
 export function ProcessLandBattle(body:string): string {
-    // Normalise the body into individual lines.
-    const lines: string[] = body
-        .replace(/\r\n/g, '\n')
-        .split(/\n+/)
-        .map(line => line.trim())
-        .filter(line => line.length > 0);
-
-        // Initialise array to store the results of each round of the battle.
+    // Initialise array to store the results of each round of the battle.
     const results: string[] = ['Land battles are not yet implemented.'];
 
     // Add signature.
