@@ -26,13 +26,13 @@ export function ProcessDuel(body:string): string {
 
     // Store the names and statistics.
     const name1: string = match1[1]!.trim();
-    var duelBonus1: number = parseInt(match1[2]!, 10);
-    var morale1: number = parseInt(match1[3]!, 10);
+    let duelBonus1: number = parseInt(match1[2]!, 10);
+    let morale1: number = parseInt(match1[3]!, 10);
     const damageBonus1: number = parseInt(match1[4]!, 10);
     const moraleThreshold1: number = parseInt(match1[5]!, 10);
     const name2: string = match2[1]!.trim();
-    var duelBonus2: number = parseInt(match2[2]!, 10);
-    var morale2: number = parseInt(match2[3]!, 10);
+    let duelBonus2: number = parseInt(match2[2]!, 10);
+    let morale2: number = parseInt(match2[3]!, 10);
     const damageBonus2: number = parseInt(match2[4]!, 10);
     const moraleThreshold2: number = parseInt(match2[5]!, 10);
 
@@ -40,7 +40,7 @@ export function ProcessDuel(body:string): string {
     const results: string[] = [`## **Duel Between ${name1} and ${name2}**`];
 
     // Roll the duel.
-    var roundCount: number = 1
+    let roundCount: number = 1
     while (true) {
         // Initialise array to store the results of this round.
         const roundResult: string[] = [`### **Round ${roundCount}**`]

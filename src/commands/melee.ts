@@ -35,8 +35,8 @@ export function ProcessMelee(body:string): string {
     const results: string[] = [];
 
     // Roll the melee.
-    var roundCount: number = 1
-    var remainingCompetitors: number = competitors.length;
+    let roundCount: number = 1
+    let remainingCompetitors: number = competitors.length;
     while (true) {
         // Initialise array to store the results of this round.
         const roundResult: string[] = [`### **Round ${roundCount}**`]
