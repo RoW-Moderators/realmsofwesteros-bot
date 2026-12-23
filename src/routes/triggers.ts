@@ -141,54 +141,61 @@ triggers.post('/on-comment-create', async (c) => {
   }
 
   switch (command) {
-    case 'ROLL':
+    case 'ROLL': {
       const newRollCommentBody = ProcessRoll(body);
       await submitLongComment(
         comment.id as `t1_${string}`,
         newRollCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
-    case 'JOUST':
+    }
+    case 'JOUST': {
       const newJoustCommentBody = ProcessJoust(body);
       await submitLongComment(
         comment.id as `t1_${string}`,
         newJoustCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
-    case 'MELEE':
+    }
+    case 'MELEE': {
       const newMeleeCommentBody = ProcessMelee(body);
       await submitLongComment(
         comment.id as `t1_${string}`,
         newMeleeCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
-    case 'ARCHERY':
+    }
+    case 'ARCHERY': {
       const newArcheryCommentBody = ProcessArchery(body);
       await submitLongComment(
         comment.id as `t1_${string}`,
         newArcheryCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
-    case 'DUEL':
+    }
+    case 'DUEL': {
       const newDuelCommentBody = ProcessDuel(body);
       await submitLongComment(
         comment.id as `t1_${string}`,
         newDuelCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
-    case 'LAND BATTLE':
+    }
+    case 'LAND BATTLE': {
       const newLandBattleCommentBody = ProcessLandBattle();
       await submitLongComment(
         comment.id as `t1_${string}`,
         newLandBattleCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
-    case 'NAVAL BATTLE':
+    }
+    case 'NAVAL BATTLE': {
       const newNavalBattleCommentBody = ProcessNavalBattle();
       await submitLongComment(
         comment.id as `t1_${string}`,
         newNavalBattleCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
+    }
   }
 });
