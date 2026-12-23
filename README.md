@@ -1,4 +1,4 @@
-# Realms of Westeros Bot v1.0
+# Realms of Westeros Bot v1.0.0
 
 ## Overview
 
