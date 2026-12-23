@@ -1,4 +1,4 @@
-export function ProcessLandBattle(body:string): string {
+export function ProcessLandBattle(): string {
     // Initialise array to store the results of each round of the battle.
     const results: string[] = ['Land battles are not yet implemented.'];
 

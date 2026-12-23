@@ -177,14 +177,14 @@ triggers.post('/on-comment-create', async (c) => {
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'LAND BATTLE':
-      const newLandBattleCommentBody = ProcessLandBattle(body);
+      const newLandBattleCommentBody = ProcessLandBattle();
       await submitLongComment(
         comment.id as `t1_${string}`,
         newLandBattleCommentBody
       );
       return c.json<TriggerResponse>({ status: 'ok' }, 200);
     case 'NAVAL BATTLE':
-      const newNavalBattleCommentBody = ProcessNavalBattle(body);
+      const newNavalBattleCommentBody = ProcessNavalBattle();
       await submitLongComment(
         comment.id as `t1_${string}`,
         newNavalBattleCommentBody
